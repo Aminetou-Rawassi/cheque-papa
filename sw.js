@@ -1,6 +1,6 @@
 // Garde l'application disponible hors ligne (le chèque marche sans Internet).
 // Changez le numéro de version à chaque mise à jour de index.html.
-const CACHE = "cheque-v1";
+const CACHE = "cheque-v2";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
