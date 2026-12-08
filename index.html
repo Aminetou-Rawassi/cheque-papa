@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006b3f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chèque">
+<title>Chiffres en lettres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, familial, rassurant ; pensé pour un homme âgé qui voit mal
+   IDEA: un carnet de chèques mauritanien : couverture verte, liseré rouge, sceau doré
+   PICTURE: le chèque lui-même, avec le montant écrit en gros en lettres
+   COLOUR and TYPE: vert du drapeau, or, liseré rouge, papier blanc ; Cairo pour les titres, Arial pour le texte lu
+   LAYOUT: en-tête vert avec le choix de langue, deux grands onglets, une seule colonne calme */
+:root{color-scheme:light dark;--g:#006b3f;--g2:#00a95c;--gold:#e8b923;--red:#d01c1f;
+--bg:light-dark(#f2f6f3,#08140f);--card:light-dark(#ffffff,#10221a);--ink:light-dark(#0c1a13,#eef5f0);--mut:light-dark(#4f6359,#a5bcb0);--line:light-dark(#c9dbd1,#29473a);--paper:light-dark(#fbfdf9,#0d1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:18px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+.ar,[lang=ar]{font-family:"Noto Naskh Arabic",Arial,serif}
+.stripe{height:8px;background:var(--red)}
+header{background:var(--g);color:#fff;padding:16px max(2vw,10px) 16px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-70px;width:230px;height:230px;border-radius:50%;border:26px solid rgba(232,185,35,.18)}
+.hin{max-width:1060px;margin:0 auto;position:relative;z-index:1}
+h1{margin:0;font:800 clamp(30px,6vw,44px)/1.1 Cairo,Arial,sans-serif}
+.sub{margin:2px 0 18px;font:700 24px/1.3 "Noto Naskh Arabic",serif;color:var(--gold)}
+.lang{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.22);border-radius:18px;padding:5px;gap:5px}
+.lang button{min-height:62px;border:0;border-radius:14px;background:transparent;color:#fff;font:800 22px Cairo,Arial,sans-serif;cursor:pointer}
+.lang button.arb{font:700 26px "Noto Naskh Arabic",serif}
+.lang button[aria-pressed=true]{background:#fff;color:var(--g);box-shadow:0 3px 0 var(--gold)}
+.hint{margin:10px 0 0;font-size:15px;color:#d9eee2}
+main{max-width:1060px;margin:0 auto;padding:16px max(2vw,8px) 36px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.tabs button{min-height:72px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 21px/1.15 Cairo,Arial,sans-serif;cursor:pointer;padding:8px}
+.tabs button small{display:block;font:700 19px "Noto Naskh Arabic",serif;color:var(--mut)}
+.tabs button[aria-selected=true]{border-color:var(--g);background:var(--g);color:#fff}
+.tabs button[aria-selected=true] small{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 10px 28px -20px rgba(0,40,20,.55)}
+.step{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:0;margin:22px 0 8px;font:800 20px Cairo,Arial,sans-serif}
+.card>.step:first-child{margin-top:0}
+.step b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1f00;font-size:18px;flex:none}
+.step span{flex-basis:100%;padding-left:44px;font:700 19px "Noto Naskh Arabic",serif;color:var(--mut)}
+.amt{display:flex;align-items:stretch;border:3px solid var(--g);border-radius:18px;overflow:hidden;background:var(--paper)}
+:root[data-theme=dark] .amt{border-color:var(--g2)}
+#num{flex:1;border:0;background:transparent;color:var(--ink);font:800 clamp(34px,8vw,52px) Arial,sans-serif;padding:10px 16px;width:100%}
+.cur{display:grid;place-items:center;padding:0 16px;background:var(--g);color:#fff;font:800 20px Cairo,Arial,sans-serif;text-align:center;line-height:1.1}
+.cur small{font:700 16px "Noto Naskh Arabic",serif;color:var(--gold)}
+input:focus,textarea:focus{outline:none}
+.amt:focus-within,#src:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 60%,transparent)}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.err{color:var(--red);font-weight:700;margin:6px 0 0;font-size:17px}
+.ok{color:var(--g);font-weight:700;margin:6px 0 0;font-size:17px}
+:root[data-theme=dark] .ok{color:var(--g2)}
+.cheque{position:relative;margin-top:16px;border-radius:16px;padding:18px 18px 22px;background:var(--paper);border:2px solid var(--line);overflow:hidden;
+ background-image:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in srgb,var(--g2) 7%,transparent) 10px 11px)}
+.cheque::before{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:linear-gradient(var(--g) 0 33%,var(--gold) 33% 66%,var(--g) 66%)}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-left:6px}
+.seal{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--gold);color:#2a1f00;font:800 13px/1.05 Cairo,Arial;text-align:center;box-shadow:inset 0 0 0 3px #fff8,0 3px 8px -3px #0006;flex:none}
+.box{border:3px solid var(--g);border-radius:12px;padding:6px 14px;background:var(--card);font:800 clamp(22px,5vw,30px) Arial,sans-serif;white-space:nowrap}
+:root[data-theme=dark] .box{border-color:var(--gold)}
+.lbl{margin:16px 0 4px 6px;font-size:16px;color:var(--mut);font-weight:700}
+.words{margin-left:6px;min-height:2.9em;font:700 clamp(28px,5.6vw,42px)/1.45 Arial,Helvetica,sans-serif;color:var(--ink);overflow-wrap:anywhere;
+ background:repeating-linear-gradient(transparent 0 calc(1.45em - 2px),var(--line) calc(1.45em - 2px) 1.45em)}
+.words.ar{font:700 clamp(28px,5.4vw,40px)/1.8 "Noto Naskh Arabic",Arial,serif;background-image:repeating-linear-gradient(transparent 0 calc(1.8em - 2px),var(--line) calc(1.8em - 2px) 1.8em);direction:rtl;text-align:right;margin:0 6px 0 0}
+.words.empty{color:var(--mut);font:400 21px/1.5 Arial;background:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row button{flex:1 1 180px;min-height:62px;border-radius:16px;font:800 20px Cairo,Arial,sans-serif;cursor:pointer;border:2px solid var(--g);background:var(--card);color:var(--ink)}
+.row button.main{background:var(--g);color:#fff}
+:root[data-theme=dark] .row button{border-color:var(--g2)}
+#mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;font-size:18px;margin-top:10px}
+.chk input{width:26px;height:26px;accent-color:var(--g)}
+.dir{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--g2) 12%,var(--card));font:800 19px Cairo,Arial,sans-serif}
+.dir .arw{color:var(--g2);font-size:24px}
+.dir button{margin-left:auto;min-height:48px;border-radius:12px;border:2px solid var(--g);background:var(--card);color:var(--ink);font:800 16px Cairo,Arial,sans-serif;padding:6px 14px;cursor:pointer}
+#src{width:100%;min-height:150px;font:700 23px/1.5 Arial,Helvetica,sans-serif;padding:14px 16px;border-radius:18px;border:3px solid var(--g);background:var(--paper);color:var(--ink);resize:vertical}
+#src[dir=rtl]{font-family:"Noto Naskh Arabic",Arial,serif}
+.out{margin-top:18px;border-radius:18px;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card));overflow:hidden}
+.out h3{margin:0;padding:8px 16px;background:var(--gold);color:#2a1f00;font:800 18px Cairo,Arial,sans-serif}
+#dst{min-height:100px;padding:14px 16px;font:700 clamp(25px,5vw,33px)/1.6 Arial,Helvetica,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#dst.ar{font-family:"Noto Naskh Arabic",Arial,serif}
+#dst.wait{color:var(--mut);font-weight:400;font-size:20px}
+.err:empty,.ok:empty{display:none}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;font:800 18px Cairo,Arial,sans-serif}
+.say{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:6px 16px;border-radius:14px;border:2px solid var(--g);background:var(--g);color:#fff;font:800 18px Cairo,Arial,sans-serif;cursor:pointer}
+.say.gold{background:#2a1f00;border-color:#2a1f00;color:var(--gold)}
+.say[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.out h3{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vinfo{margin:12px 0 0;font-size:14px;color:var(--mut)}.vinfo:empty{display:none}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+footer{text-align:center;padding:22px 16px 26px;background:var(--g);color:#fff;font:800 18px Cairo,Arial,sans-serif}
+footer span{color:var(--gold)}
+@media(max-width:600px){.card{padding:14px 10px}.cheque{padding:14px 12px 18px}.seal{width:48px;height:48px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+ <div class="hin">
+  <div class="lang" id="lang" role="group" aria-label="Langue">
+   <button data-v="fr" aria-pressed="true">Français</button>
+   <button data-v="ar" class="arb" aria-pressed="false">العربية</button>
+  </div>
+  <p class="hint" id="hint"></p>
+ </div>
+</header>
+<main>
+ <div class="tabs" role="tablist">
+  <button role="tab" id="t-chq" aria-selected="true" aria-controls="p-chq">Chèque<small>الشيك</small></button>
+  <button role="tab" id="t-tr" aria-selected="false" aria-controls="p-tr">Traduction<small>الترجمة</small></button>
+ </div>
+
+ <section class="card" id="p-chq" role="tabpanel" aria-labelledby="t-chq">
+  <p class="step"><b>1</b>Le montant en chiffres <span>المبلغ بالأرقام</span></p>
+  <label class="amt" for="num">
+   <input id="num" inputmode="numeric" autocomplete="off" placeholder="45750" aria-label="Montant en chiffres">
+   <span class="cur">MRU<small>أوقية جديدة</small></span>
+  </label>
+  <p class="err" id="err"></p>
+  <p class="step"><b>2</b>À recopier sur le chèque <span>انقله إلى الشيك</span></p>
+  <div class="cheque" aria-live="polite">
+   <div class="ctop"><span class="seal">MRU<br>أوقية</span><span class="box" id="box">—</span></div>
+   <div class="lbl" id="lbl">La somme de :</div>
+   <div class="words empty" id="out"></div>
+  </div>
+  <div class="row"><button id="clear">Effacer · مسح</button></div>
+  <label class="chk"><input type="checkbox" id="caps"> Écrire en MAJUSCULES (français)</label>
+ </section>
+
+ <section class="card" id="p-tr" role="tabpanel" aria-labelledby="t-tr" hidden>
+  <div class="dir"><span id="from"></span><span class="arw">→</span><span id="to"></span><button id="swap">Inverser · عكس</button></div>
+  <div class="fhead"><span>Votre texte · نصك</span><button class="say" id="say1" data-def="Écouter · استمع"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Écouter · استمع</b></button></div>
+  <textarea id="src" aria-label="Texte à traduire"></textarea>
+  <div class="row">
+   <button id="mic" aria-pressed="false" hidden>Parler · تكلم</button>
+   <button class="main" id="cp">Coller · لصق</button>
+   <button id="trclear">Effacer · مسح</button>
+  </div>
+  <p class="err" id="trerr"></p><p class="ok" id="trok" aria-live="polite"></p>
+  <div class="out"><h3><span>Traduction · الترجمة</span><span class="hbtns"><button class="say gold" id="say2"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Écouter · استمع</b></button><button class="say gold" id="cp2"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Copier · نسخ</b></button></span></h3><div id="dst" class="wait" dir="auto" aria-live="polite"></div></div>
+ </section>
+</main>
+<footer>by <span>Aminetou Lekhal</span></footer>
+<div class="stripe"></div>
+<script>
+{
+// ---- Français ----
+const FU=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+const FT=["","dix","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
+function fr99(n,fin){
+  if(n<20)return FU[n];
+  const t=Math.floor(n/10),u=n%10;
+  if(t===7||t===9){ if(t===7&&u===1)return "soixante et onze"; return FT[t]+"-"+FU[10+u]; }
+  if(u===0)return t===8?(fin?"quatre-vingts":"quatre-vingt"):FT[t];
+  if(u===1&&t!==8)return FT[t]+" et un";
+  return FT[t]+"-"+FU[u];
+}
+function fr999(n,fin){
+  const h=Math.floor(n/100),r=n%100;let s="";
+  if(h===1)s="cent";else if(h>1)s=FU[h]+" cent"+(r===0&&fin?"s":"");
+  if(r)s=(s?s+" ":"")+fr99(r,fin);
+  return s;
+}
+function frInt(n){
+  if(n===0)return "zéro";
+  const b=Math.floor(n/1e9),m=Math.floor(n/1e6)%1000,k=Math.floor(n/1e3)%1000,r=n%1000,p=[];
+  if(b)p.push(fr999(b,true)+" milliard"+(b>1?"s":""));
+  if(m)p.push(fr999(m,true)+" million"+(m>1?"s":""));
+  if(k)p.push(k===1?"mille":fr999(k,false)+" mille");
+  if(r)p.push(fr999(r,true));
+  return p.join(" ");
+}
+// ---- Arabe ----
+const AO=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"];
+const AT=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+const AH=["","مائة","مئتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+function ar99(n){
+  if(n<=10)return AO[n];
+  if(n===11)return "أحد عشر"; if(n===12)return "اثنا عشر";
+  if(n<20)return AO[n-10]+" عشر";
+  const t=Math.floor(n/10),u=n%10;
+  return u?AO[u]+" و"+AT[t]:AT[t];
+}
+function ar999(n){
+  const h=Math.floor(n/100),r=n%100,p=[];
+  if(h)p.push(AH[h]); if(r)p.push(ar99(r));
+  return p.join(" و");
+}
+function arScale(n,one,two,twoC,pl,acc,last){
+  const d=last?twoC:two;
+  if(n===1)return one; if(n===2)return d;
+  const r=n%100;
+  if(n>100&&r===1)return ar999(n-1)+" و"+one;
+  if(n>100&&r===2)return ar999(n-2)+" و"+d;
+  if(r>=3&&r<=10)return ar999(n)+" "+pl;
+  if(r>=11)return ar999(n)+" "+(last?one:acc);
+  if(n===200)return "مئتا "+one;
+  return ar999(n)+" "+one;
+}
+// Nombres qui comptent « أوقية » (nom féminin) : forme inversée du nombre
+const FO=["","واحدة","اثنتان","ثلاث","أربع","خمس","ست","سبع","ثماني","تسع","عشر"];
+function arFem99(n){
+  if(n<=10)return FO[n];
+  if(n===11)return "إحدى عشرة"; if(n===12)return "اثنتا عشرة";
+  if(n<20)return FO[n-10]+" عشرة";
+  const t=Math.floor(n/10),u=n%10;
+  return u?(u===1?"إحدى":FO[u])+" و"+AT[t]:AT[t];
+}
+function arAmount(n){
+  if(n===0)return "صفر أوقية جديدة";
+  if(n===1)return "أوقية جديدة واحدة";
+  if(n===2)return "أوقيتان جديدتان";
+  const b=Math.floor(n/1e9),m=Math.floor(n/1e6)%1000,k=Math.floor(n/1e3)%1000,r=n%1000,p=[];
+  const lastB=!m&&!k&&!r,lastM=!k&&!r,lastK=!r;
+  if(b)p.push(arScale(b,"مليار","ملياران","مليارا","مليارات","مليارًا",lastB));
+  if(m)p.push(arScale(m,"مليون","مليونان","مليونا","ملايين","مليونًا",lastM));
+  if(k)p.push(arScale(k,"ألف","ألفان","ألفا","آلاف","ألفًا",lastK));
+  if(!r)return p.join(" و")+" أوقية جديدة";
+  const h=Math.floor(r/100),rr=r%100;
+  if(h)p.push(rr===0&&h===2?"مئتا":AH[h]);
+  if(rr===1)return p.join(" و")+" وأوقية جديدة واحدة";
+  if(rr===2)return p.join(" و")+" وأوقيتان جديدتان";
+  if(rr)p.push(arFem99(rr));
+  return p.join(" و")+(rr>=3&&rr<=10?" أوقيات جديدة":" أوقية جديدة");
+}
+// ---- Montant complet ----
+function toWords(n,c,lang,cur){
+  if(lang==="fr"){
+    let s=frInt(n);
+    if(cur==="mru")s+=(n>=1e6&&n%1e6===0?" d'ouguiyas":" ouguiya"+(n>1?"s":""));
+    if(cur==="eur")s+=(n>=1e6&&n%1e6===0?" d'euros":" euro"+(n>1?"s":""));
+    if(cur==="eur"&&c)s+=" et "+frInt(c)+" centime"+(c>1?"s":"");
+    return s;
+  }
+  return arAmount(n);
+}
+/* =========================================================
+   À MODIFIER : l'adresse de votre relais Cloudflare (étape 3 du guide)
+   ========================================================= */
+const WORKER_URL="https://REMPLACER-PAR-VOTRE-WORKER.workers.dev";
+
+const $=id=>document.getElementById(id);
+const AR=/[؀-ۿ]/;
+const st={lang:"fr",tab:"chq"};
+try{const s=JSON.parse(localStorage.getItem("chq2")||"{}");if(s.lang)st.lang=s.lang;if(s.tab)st.tab=s.tab;if(typeof s.caps==="boolean")$("caps").checked=s.caps}catch(e){}
+function save(){try{localStorage.setItem("chq2",JSON.stringify({lang:st.lang,tab:st.tab,caps:$("caps").checked}))}catch(e){}}
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function parse(v){v=v.replace(/[\s  '’]/g,"").replace(",",".");if(!/^\d+(\.\d*)?$/.test(v))return null;return {n:parseInt(v,10),dec:/\.\d*[1-9]/.test(v)}}
+/* ---- chèque ---- */
+function render(){
+  const ar=st.lang==="ar",out=$("out"),raw=$("num").value.trim();
+  for(const b of $("lang").children)b.setAttribute("aria-pressed",b.dataset.v===st.lang);
+  $("hint").textContent=ar?"Le chèque s'écrit en arabe · la traduction va vers le français":"Le chèque s'écrit en français · la traduction va vers l'arabe";
+  $("lbl").textContent=ar?"مبلغ وقدره :":"La somme de :";$("lbl").style.textAlign=ar?"right":"left";
+  out.className="words"+(ar?" ar":"");$("err").textContent="";
+  const empty=m=>{out.classList.add("empty");out.textContent=m;$("box").textContent="—"};
+  if(!raw)return empty(ar?"اكتب المبلغ في الأعلى…":"Tapez le montant en haut…");
+  const p=parse(raw);
+  if(!p){$("err").textContent="Seulement des chiffres, svp · أرقام فقط";return empty("—")}
+  if(p.n>999999999999){$("err").textContent="Montant trop grand · المبلغ كبير جدا";return empty("—")}
+  if(p.dec)$("err").textContent="Les chiffres après la virgule sont ignorés.";
+  let s=toWords(p.n,0,st.lang,"mru");
+  if(!ar)s=$("caps").checked?s.toUpperCase():s.charAt(0).toUpperCase()+s.slice(1);
+  out.textContent=s;$("box").textContent=fmt(p.n)+" MRU";
+}
+$("num").addEventListener("input",render);
+$("caps").addEventListener("change",()=>{save();render()});
+$("clear").addEventListener("click",()=>{$("num").value="";render();$("num").focus()});
+/* ---- onglets ---- */
+function showTab(){for(const [t,p] of [["t-chq","p-chq"],["t-tr","p-tr"]]){const on=p==="p-"+st.tab;$(t).setAttribute("aria-selected",on);$(p).hidden=!on}}
+$("t-chq").addEventListener("click",()=>{st.tab="chq";save();showTab()});
+$("t-tr").addEventListener("click",()=>{st.tab="tr";save();showTab()});
+/* ---- traduction (via le relais Cloudflare) ---- */
+let ctl=null,last="",timer=null,seq=0;
+function setDir(){
+  const ar=st.lang==="ar";
+  $("from").textContent=ar?"العربية":"Français";$("to").textContent=ar?"Français":"العربية";
+  $("from").className=ar?"ar":"";$("to").className=ar?"":"ar";
+  $("src").dir=ar?"rtl":"ltr";$("src").placeholder=ar?"اكتب هنا بالعربية أو الحسانية…":"Écrivez ici en français…";
+}
+function wait(m){const d=$("dst");d.className="wait";d.dir="auto";d.textContent=m}
+const IDLE="La traduction s'affichera ici. · ستظهر الترجمة هنا.";
+async function translate(){
+  const text=$("src").value.trim();$("trerr").textContent="";
+  if(!text){last="";wait(IDLE);return}
+  if(text===last)return;
+  if(!navigator.onLine){$("trerr").textContent="Pas de connexion Internet : la traduction a besoin d'Internet · لا يوجد اتصال بالإنترنت";return}
+  if(ctl)ctl.abort();
+  const my=++seq;last=text;
+  wait("Traduction en cours… · جارٍ الترجمة…");
+  const d=$("dst");
+  try{
+    ctl=new AbortController();
+    const r=await fetch(WORKER_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,from:st.lang}),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));
+    if(my!==seq)return;
+    if(!r.ok||!j.translation)throw new Error(j.error||("HTTP "+r.status));
+    const s=String(j.translation).trim(),a=AR.test(s);
+    d.className=a?"ar":"";d.dir=a?"rtl":"ltr";d.textContent=s;
+  }catch(e){
+    if(my!==seq||(e&&e.name==="AbortError"))return;
+    last="";wait("—");
+    $("trerr").textContent="La traduction n'a pas marché. Vérifiez Internet, puis modifiez le texte pour réessayer. · لم تنجح الترجمة";
+  }
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(translate,1200)}
+function cpLabel(){$("cp").textContent=$("src").value.trim()?"Copier · نسخ":"Coller · لصق"}
+function flash(m){const o=$("trok");o.textContent=m;clearTimeout(flash.t);flash.t=setTimeout(()=>o.textContent="",3500)}
+function setLang(v){st.lang=v;save();render();setDir();last="";if($("src").value.trim())schedule()}
+$("lang").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.v)});
+$("swap").addEventListener("click",()=>setLang(st.lang==="ar"?"fr":"ar"));
+$("src").addEventListener("input",()=>{cpLabel();schedule()});
+$("src").addEventListener("paste",()=>setTimeout(()=>{cpLabel();flash("Texte collé ✓ · تم اللصق")},0));
+$("trclear").addEventListener("click",()=>{clearTimeout(timer);if(ctl)ctl.abort();seq++;last="";$("src").value="";cpLabel();$("trerr").textContent="";wait(IDLE);sayStop();$("src").focus()});
+async function copyText(txt,el){
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);try{ok=document.execCommand("copy")}catch(e){}}
+  return ok;
+}
+$("cp").addEventListener("click",async()=>{
+  const s=$("src");$("trerr").textContent="";
+  if(s.value.trim()){
+    const dst=$("dst"),tr=dst.classList.contains("wait")?"":dst.textContent.trim();
+    const ok=await copyText(tr||s.value.trim(),tr?dst:s);
+    flash(ok?(tr?"Traduction copiée ✓ · تم نسخ الترجمة":"Texte copié ✓ · تم نسخ النص"):"Le texte est sélectionné : faites Copier · النص محدد، اضغط نسخ");
+  }else{
+    let txt="";try{txt=await navigator.clipboard.readText()}catch(e){}
+    if(txt){s.value=txt;cpLabel();schedule();flash("Texte collé ✓ · تم اللصق")}
+    else{s.focus();flash("Rien à coller, ou autorisation refusée : appuyez longtemps dans le champ puis Coller · اضغط مطولا ثم لصق")}
+  }
+});
+$("cp2").addEventListener("click",async()=>{
+  const d=$("dst");$("trerr").textContent="";
+  const txt=d.classList.contains("wait")?"":d.textContent.trim();
+  if(!txt){flash("Il n'y a pas encore de traduction · لا توجد ترجمة بعد");return}
+  const ok=await copyText(txt,d);
+  flash(ok?"Traduction copiée ✓ · تم نسخ الترجمة":"La traduction est sélectionnée : faites Copier · الترجمة محددة، اضغط نسخ");
+  const b=$("cp2").querySelector("b");if(ok){b.textContent="Copié ✓ · تم";setTimeout(()=>b.textContent="Copier · نسخ",2000)}
+});
+/* ---- écouter (voix du téléphone) ---- */
+const hasWS="speechSynthesis" in window;
+let voices=[],speakingBtn=null;
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}}
+if(hasWS){loadVoices();try{speechSynthesis.addEventListener("voiceschanged",loadVoices)}catch(e){}}
+function voicesReady(){return new Promise(res=>{if(!hasWS||voices.length)return res();let n=0;const iv=setInterval(()=>{loadVoices();if(voices.length||++n>15){clearInterval(iv);res()}},100)})}
+function sayReset(){for(const id of ["say1","say2"]){const b=$(id);b.setAttribute("aria-pressed","false");b.querySelector("b").textContent="Écouter · استمع"}speakingBtn=null}
+function sayStop(){try{if(hasWS)speechSynthesis.cancel()}catch(e){}sayReset()}
+async function say(btn,text){
+  $("trerr").textContent="";
+  if(speakingBtn===btn){sayStop();return}
+  sayStop();text=(text||"").trim();
+  if(!text){flash("Il n'y a rien à lire · لا يوجد نص للقراءة");return}
+  if(!hasWS){$("trerr").textContent="La lecture à voix haute n'est pas disponible sur cet appareil · القراءة الصوتية غير متاحة";return}
+  speakingBtn=btn;btn.setAttribute("aria-pressed","true");btn.querySelector("b").textContent="Arrêter · توقف";
+  await voicesReady();if(speakingBtn!==btn)return;
+  const ar=AR.test(text),u=new SpeechSynthesisUtterance(text);
+  u.lang=ar?"ar-SA":"fr-FR";u.rate=0.85;
+  const v=voices.find(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith(ar?"ar":"fr"));if(v)u.voice=v;
+  let started=false;u.onstart=()=>{started=true};
+  u.onend=()=>{if(speakingBtn===btn)sayReset()};
+  u.onerror=ev=>{if(speakingBtn===btn)sayReset();if(!started&&ev.error!=="interrupted"&&ev.error!=="canceled")$("trerr").textContent=ar?"Pas de voix arabe sur ce téléphone (voir le guide) · لا يوجد صوت عربي على هذا الهاتف":"La lecture n'a pas marché · لم تنجح القراءة"};
+  speechSynthesis.speak(u);
+  setTimeout(()=>{if(!started&&speakingBtn===btn&&!speechSynthesis.speaking){sayReset();if(ar)$("trerr").textContent="Pas de voix arabe sur ce téléphone (voir le guide) · لا يوجد صوت عربي على هذا الهاتف"}},3000);
+}
+$("say1").addEventListener("click",()=>say($("say1"),$("src").value));
+$("say2").addEventListener("click",()=>{const d=$("dst");say($("say2"),d.classList.contains("wait")?"":d.textContent)});
+/* ---- parler (dictée du navigateur) ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+function micUI(){$("mic").setAttribute("aria-pressed",listening);$("mic").textContent=listening?"Arrêter · توقف":"Parler · تكلم"}
+if(SR){
+  $("mic").hidden=false;
+  $("mic").addEventListener("click",()=>{
+    if(listening&&rec){rec.stop();return}
+    sayStop();
+    try{
+      rec=new SR();rec.lang=st.lang==="ar"?"ar-SA":"fr-FR";rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
+      rec.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript;if(t){const s=$("src");s.value=(s.value&&!/\s$/.test(s.value)?s.value+" ":s.value)+t;cpLabel();schedule()}};
+      rec.onerror=e=>{$("trerr").textContent=e.error==="not-allowed"?"Micro refusé : autorisez le micro dans les réglages · تم رفض الميكروفون":"Je n'ai pas bien entendu, réessayez · لم أسمع جيدا، حاول مرة أخرى"};
+      rec.onend=()=>{listening=false;micUI()};
+      rec.start();listening=true;micUI();$("trerr").textContent="";
+    }catch(e){listening=false;micUI();$("trerr").textContent="Le micro ne marche pas ici · الميكروفون لا يعمل هنا"}
+  });
+}
+render();setDir();showTab();cpLabel();wait(IDLE);
+}
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
